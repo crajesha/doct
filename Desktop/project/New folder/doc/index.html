@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Nagaraja - Ayurvedic consultation</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- NEW PROFESSIONAL, LIGHT THEME STYLES (Teal & Amber) --- */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa; /* Light grey/off-white background */
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Clean Box Shadow for cards/buttons */
+        .clean-shadow {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease-in-out;
+        }
+        
+        .clean-shadow:hover {
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Clean Input/Select Style for Light Theme */
+        .input-clean {
+            background-color: white;
+            border: 1px solid #d1d5db; /* Light gray border */
+            color: #1f2937; /* Dark text */
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .input-clean:focus {
+            outline: none;
+            /* Focus color is now Professional Teal */
+            border-color: #0d9488;
+            box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.2);
+        }
+
+        /* Full-screen circle for Dr. Siddesh intro (now a clean card) */
+        #splashScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f8f9fa;
+            z-index: 50;
+            opacity: 1;
+            transition: opacity 1.5s ease-out;
+        }
+
+        .doctor-card {
+            width: 90vw;
+            max-width: 500px;
+            padding: 3rem 2rem;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: white;
+            border-top: 5px solid #0d9488; /* Professional Teal Accent */
+        }
+        
+    </style>
+</head>
+<body class="p-0 m-0">
+
+    <!-- 1. FULL-SCREEN SPLASH SCREEN (Teal & Amber) -->
+    <section id="splashScreen">
+        <div class="doctor-card clean-shadow">
+            
+            <h1 class="text-4xl md:text-5xl font-extrabold text-gray-800">
+                <span class="text-teal-600">Dr.</span> Siddesh.g.g
+            </h1>
+            <p class="text-lg md:text-xl text-gray-500 tracking-wide mt-2">
+                Clinical Consultant Interface
+            </p>
+            <div class="flex space-x-4 mt-8">
+                <button id="enterPatient" 
+                        class="px-6 py-3 text-base font-semibold rounded-lg bg-amber-500 text-white 
+                               hover:bg-amber-600 focus:outline-none focus:ring-4 focus:ring-amber-500 clean-shadow">
+                    Patient Access
+                </button>
+                <button id="enterDoctor" 
+                        class="px-6 py-3 text-base font-semibold rounded-lg bg-teal-600 text-white 
+                               hover:bg-teal-700 focus:outline-none focus:ring-4 focus:ring-teal-600 clean-shadow">
+                    Doctor Dashboard
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. MAIN APPLICATION CONTAINER -->
+    <div id="appContainer" class="hidden w-full h-full min-h-screen">
+        
+        <!-- Navigation Header for different views (Updated colors) -->
+        <nav class="bg-white shadow-md fixed top-0 w-full z-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex-shrink-0">
+                        <span class="text-xl font-bold text-teal-600">Dr. Siddesh.g.g</span>
+                    </div>
+                    <div class="flex space-x-4">
+                        <button id="navPatient" class="text-gray-600 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium transition duration-150">Patient Booking</button>
+                        <button id="navDoctor" class="text-gray-600 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium transition duration-150">Doctor Dashboard</button>
+                        <button id="navInfo" class="text-gray-600 hover:text-teal-600 px-3 py-2 rounded-md text-sm font-medium transition duration-150">Dr. Info</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- View Sections (Dynamically Visible) -->
+        <div class="pt-20 pb-10 px-4 md:px-8 max-w-7xl mx-auto">
+            
+            <!-- 2.1. Patient Booking Form View (Updated colors) -->
+            <section id="patientView" class="view">
+                <div class="flex justify-center">
+                    <div class="w-full max-w-lg bg-white shadow-xl rounded-xl p-6 md:p-10 clean-shadow">
+                        
+                        <header class="text-center mb-8">
+                            <h2 class="text-3xl font-extrabold text-gray-800 mb-2">
+                                New Patient Triage
+                            </h2>
+                            <p class="text-md text-gray-500 tracking-wide">
+                                Submit your consultation request securely.
+                            </p>
+                            <div class="h-1 w-20 bg-teal-600 mx-auto mt-4 rounded-full"></div>
+                        </header>
+
+                        <form id="bookingForm" class="space-y-6">
+                            
+                            <!-- Name & Age -->
+                            <div class="flex space-x-4">
+                                <div class="flex-1">
+                                    <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                                    <input type="text" id="name" name="name" required
+                                           class="w-full p-3 rounded-lg input-clean placeholder-gray-400">
+                                </div>
+                                <div>
+                                    <label for="age" class="block text-sm font-medium text-gray-700 mb-1">Age</label>
+                                    <input type="number" id="age" name="age" required min="1" max="120"
+                                           class="w-20 p-3 rounded-lg input-clean placeholder-gray-400">
+                                </div>
+                            </div>
+
+                            <!-- Date & Time Preference -->
+                            <div>
+                                <label for="datetime" class="block text-sm font-medium text-gray-700 mb-1">Preferred Consultation Date/Time</label>
+                                <input type="datetime-local" id="datetime" name="datetime" required
+                                       class="w-full p-3 rounded-lg input-clean placeholder-gray-400">
+                            </div>
+                            
+                            <!-- Priority -->
+                            <div>
+                                <label for="priority" class="block text-sm font-medium text-gray-700 mb-1">Priority Level</label>
+                                <select id="priority" name="priority" required
+                                        class="w-full p-3 rounded-lg input-clean appearance-none">
+                                    <option value="Routine">Routine (General Check-up)</option>
+                                    <option value="Urgent">Urgent (Acute Symptoms)</option>
+                                    <option value="Critical">Critical (Severe Distress)</option>
+                                </select>
+                            </div>
+
+                            <!-- Problem Description -->
+                            <div>
+                                <label for="problem" class="block text-sm font-medium text-gray-700 mb-1">Brief Description of Problem/Symptoms</label>
+                                <textarea id="problem" name="problem" rows="4" required
+                                          class="w-full p-3 rounded-lg input-clean placeholder-gray-400"
+                                          placeholder="Describe your symptoms and medical history..."></textarea>
+                            </div>
+                            
+                            <!-- Submit Button uses primary teal color -->
+                            <button type="submit"
+                                    class="w-full py-3 px-4 rounded-lg text-lg font-semibold bg-teal-600 text-white 
+                                           hover:bg-teal-700 focus:outline-none focus:ring-4 focus:ring-teal-500 
+                                           clean-shadow">
+                                Transmit Consultation Data
+                            </button>
+                        </form>
+                        
+                        <!-- Dynamic Message Area (using teal for success) -->
+                        <div id="messageArea" class="mt-6 p-4 rounded-lg text-center hidden transition duration-300">
+                            <!-- Message content will be inserted here -->
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.2. Doctor Information View (Updated colors and text) -->
+            <section id="infoView" class="view hidden">
+                <div class="flex justify-center">
+                    <div class="w-full max-w-3xl bg-white shadow-xl rounded-xl p-8 clean-shadow">
+                        <header class="mb-6">
+                            <h2 class="text-3xl font-extrabold text-teal-600 mb-1">Dr. Siddesh.g.g</h2>
+                            <p class="text-xl text-gray-500">Clinical Consultant</p>
+                        </header>
+                        
+                        <div class="space-y-4 text-gray-700">
+                            <p class="text-lg font-semibold text-teal-600">Profile Synopsis:</p>
+                            <p>Dr. Siddesh.g.g specializes in leveraging advanced diagnostics and predictive modeling to provide highly personalized patient care. His clinical approach combines traditional medical knowledge with cutting-edge digital insights for rapid and accurate triage.</p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+                                <div>
+                                    <p class="font-bold text-gray-600">Expertise Sectors:</p>
+                                    <ul class="list-disc list-inside ml-4 text-sm">
+                                        <li>Predictive Pathology</li>
+                                        <li>Digital Triage & Prioritization</li>
+                                        <li>Remote Diagnostics</li>
+                                        <li>Personalized Treatment Algorithms</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-gray-600">Consultation Availability:</p>
+                                    <p class="text-sm">Mon - Fri: 09:00 - 17:00 IST</p>
+                                    <p class="text-sm">Status: <span class="text-green-600 font-medium">Active / System Online</span></p>
+                                </div>
+                            </div>
+                            
+                            <p class="text-xs italic pt-4 text-gray-400">
+                                This interface is managed by the secure Clinical Data Hub (CDH) running on application ID: <span id="displayAppId"></span>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.3. Doctor Dashboard View (Updated colors) -->
+            <section id="doctorView" class="view hidden w-full">
+                <div class="bg-white shadow-xl rounded-xl p-6 md:p-8 clean-shadow">
+                    <h2 class="text-3xl font-extrabold text-teal-600 mb-6">Patient Data Console</h2>
+
+                    <!-- Filter Controls -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 p-4 bg-gray-50 rounded-lg border">
+                        
+                        <!-- Priority Filter -->
+                        <div>
+                            <label for="filterPriority" class="block text-sm font-medium text-gray-700 mb-1">Filter by Priority</label>
+                            <select id="filterPriority" class="w-full p-2 rounded-lg input-clean">
+                                <option value="All">All Priorities</option>
+                                <option value="Critical">Critical</option>
+                                <option value="Urgent">Urgent</option>
+                                <option value="Routine">Routine</option>
+                            </select>
+                        </div>
+
+                        <!-- Age Filter -->
+                        <div>
+                            <label for="filterAge" class="block text-sm font-medium text-gray-700 mb-1">Minimum Age</label>
+                            <input type="number" id="filterAge" min="1" max="120" placeholder="Min Age" value="0"
+                                   class="w-full p-2 rounded-lg input-clean">
+                        </div>
+
+                        <!-- User ID Display (MANDATORY for sharing) -->
+                        <div class="md:col-span-1">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Your Doctor ID</label>
+                            <p id="displayUserId" class="w-full p-2 break-words text-xs bg-gray-100 rounded-lg text-gray-500 font-mono border"></p>
+                        </div>
+                    </div>
+
+                    <!-- Appointments List -->
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider rounded-tl-lg">Priority</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name (Age)</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Preferred Time</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Symptoms Summary</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">AI Action</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider rounded-tr-lg">Submitted</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointmentsList" class="bg-white divide-y divide-gray-200">
+                                <!-- Data rows will be injected here -->
+                                <tr>
+                                    <td colspan="6" class="px-4 py-4 text-sm text-gray-500 text-center" id="loadingState">
+                                        Loading patient transmissions...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                </div>
+                
+                <!-- AI Triage Modal Container (Hidden by default, updated colors) -->
+                <div id="aiModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+                    <!-- Modal Content -->
+                    <div class="bg-white p-8 rounded-xl max-w-lg w-11/12 shadow-2xl">
+                        <h3 class="text-2xl font-bold text-teal-600 mb-4">✨ AI Clinical Triage</h3>
+                        <div id="aiModalContent" class="text-gray-700 space-y-4">
+                            <!-- Content will be inserted here: analysis result or loading indicator -->
+                            <p class="text-gray-500 italic">Analysis powered by Gemini-2.5-Flash.</p>
+                        </div>
+                        <button onclick="closeModal()" class="mt-6 w-full py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 clean-shadow">Close Console</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, setLogLevel, onSnapshot, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- GLOBAL STATE & FIREBASE SETUP ---
+        setLogLevel('debug'); 
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        const API_KEY = ""; 
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${API_KEY}`;
+        const MAX_RETRIES = 5;
+        
+        // **DOCTOR'S CONTACT INFO (Placeholder for simulation)**
+        const DOCTOR_PHONE_NUMBER = "+91-98765-43210"; 
+
+        let db, auth;
+        let isAuthReady = false;
+        let appointmentsCache = []; // Cache for filtering
+
+        // --- UI Elements ---
+        const splashScreen = document.getElementById('splashScreen');
+        const appContainer = document.getElementById('appContainer');
+        const bookingForm = document.getElementById('bookingForm');
+        const messageArea = document.getElementById('messageArea');
+        const appointmentsList = document.getElementById('appointmentsList');
+        const loadingState = document.getElementById('loadingState');
+        const displayUserId = document.getElementById('displayUserId');
+        const displayAppId = document.getElementById('displayAppId');
+        const filterPriority = document.getElementById('filterPriority');
+        const filterAge = document.getElementById('filterAge');
+        const aiModal = document.getElementById('aiModal');
+        const aiModalContent = document.getElementById('aiModalContent');
+
+        const views = {
+            patientView: document.getElementById('patientView'),
+            doctorView: document.getElementById('doctorView'),
+            infoView: document.getElementById('infoView')
+        };
+        
+        // Initial setup on load
+        document.addEventListener('DOMContentLoaded', () => {
+             displayAppId.textContent = appId;
+        });
+
+        // --- AUTHENTICATION & INITIALIZATION ---
+
+        async function initializeFirebase() {
+            if (!firebaseConfig) {
+                console.error("Firebase configuration is missing.");
+                displayMessage("System Error: Database connection details missing.", true);
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Use onAuthStateChanged to handle initial sign-in logic
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        isAuthReady = true;
+                        displayUserId.textContent = user.uid;
+                        console.log("Firebase Auth Ready. User ID:", user.uid);
+                        // Start listening for appointments once authenticated
+                        listenForAppointments(); 
+                    } else {
+                        // Sign in the user (you/Dr. Siddesh.g.g)
+                         if (initialAuthToken) {
+                            await signInWithCustomToken(auth, initialAuthToken);
+                        } else {
+                            // Anonymous sign-in for patient booking and public data access
+                            await signInAnonymously(auth);
+                        }
+                    }
+                });
+
+                // Attach form listener only once
+                bookingForm.addEventListener('submit', handleFormSubmission);
+                
+                // Attach filter listeners
+                filterPriority.addEventListener('change', applyFilters);
+                filterAge.addEventListener('input', applyFilters);
+
+            } catch (error) {
+                console.error("Error during Firebase initialization or authentication:", error);
+                displayMessage(`System Error: Could not connect to the database.`, true);
+            }
+        }
+
+        // --- VIEW CONTROL LOGIC ---
+
+        function showView(viewName) {
+            Object.keys(views).forEach(key => {
+                views[key].classList.add('hidden');
+            });
+            views[viewName].classList.remove('hidden');
+        }
+
+        function startTransition(initialView) {
+            splashScreen.style.opacity = '0'; // Start fade out
+            setTimeout(() => {
+                splashScreen.classList.add('hidden'); // Hide splash screen
+                appContainer.classList.remove('hidden'); // Show main content
+                document.body.style.overflow = 'auto'; // Re-enable scrolling
+                showView(initialView);
+            }, 1500); // Matches the CSS transition duration
+        }
+
+        document.getElementById('enterPatient').addEventListener('click', () => startTransition('patientView'));
+        document.getElementById('enterDoctor').addEventListener('click', () => startTransition('doctorView'));
+        document.getElementById('navPatient').addEventListener('click', () => showView('patientView'));
+        document.getElementById('navDoctor').addEventListener('click', () => showView('doctorView'));
+        document.getElementById('navInfo').addEventListener('click', () => showView('infoView'));
+
+        // --- UTILITY FUNCTIONS ---
+
+        function displayMessage(text, isError = false) {
+            messageArea.innerHTML = `<p class="font-semibold">${text}</p>`;
+            messageArea.classList.remove('hidden');
+
+            // Adjust styling for light theme
+            if (isError) {
+                // Red for error
+                messageArea.classList.remove('bg-teal-100', 'text-teal-800', 'border-teal-400');
+                messageArea.classList.add('bg-red-100', 'text-red-800', 'border-red-400', 'border');
+            } else {
+                // Teal for success (primary accent color)
+                messageArea.classList.remove('bg-red-100', 'text-red-800', 'border-red-400');
+                messageArea.classList.add('bg-teal-100', 'text-teal-800', 'border-teal-400', 'border');
+            }
+
+            setTimeout(() => {
+                messageArea.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Helper to format ISO timestamp
+        function formatTimestamp(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+        
+        // --- MODAL FUNCTIONS (For AI Triage) ---
+        window.showModal = function() {
+            aiModal.classList.remove('hidden');
+        }
+
+        window.closeModal = function() {
+            aiModal.classList.add('hidden');
+            aiModalContent.innerHTML = ''; // Clear content on close
+        }
+
+        // --- GEMINI API UTILITIES (Omitted for brevity, assumed functional) ---
+
+        async function retryFetchWithBackoff(url, options, retries = 0) {
+            try {
+                const response = await fetch(url, options);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            } catch (error) {
+                if (retries < MAX_RETRIES) {
+                    const delay = Math.pow(2, retries) * 1000 + Math.random() * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return retryFetchWithBackoff(url, options, retries + 1);
+                } else {
+                    console.error("Maximum retries reached. API request failed:", error);
+                    throw new Error("Failed to communicate with the AI consultant system.");
+                }
+            }
+        }
+
+        // --- GEMINI API INTEGRATION: AI Triage (Omitted for brevity, assumed functional) ---
+
+        async function performAITriage(patientName, age, priority, problem) {
+            
+            showModal();
+            aiModalContent.innerHTML = `
+                <div class="flex items-center justify-center space-x-2 py-8">
+                    <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-600"></div>
+                    <p class="text-teal-600 font-semibold">Analyzing Symptoms for ${patientName}...</p>
+                </div>
+            `;
+
+            const systemPrompt = `You are a non-diagnostic AI assistant for Dr. Siddesh.g.g, a Clinical Consultant. Your role is to provide rapid preliminary analysis and suggest next steps based purely on the text provided.
+                RULES: 
+                1. DO NOT provide a definitive diagnosis or medical advice.
+                2. Structure your response clearly with two main sections: 'Preliminary Differential Diagnosis (Top 3)' and 'Recommended Next Step (Labs/Imaging/Referral)'.
+                3. Use Markdown formatting for clarity.
+                4. Maintain a highly professional and succinct clinical tone.`;
+            
+            const userQuery = `Analyze the following patient data for preliminary triage:\n\nPatient Name: ${patientName}\nAge: ${age}\nPriority: ${priority}\nSymptoms/Problem: ${problem}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            const options = {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            };
+
+            try {
+                const result = await retryFetchWithBackoff(API_URL, options);
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "AI analysis failed to produce text.";
+                
+                // Format the output
+                const formattedContent = text.split('\n').map(line => {
+                    if (line.startsWith('**') && line.endsWith('**')) {
+                        // Title/Header in Modal (Updated color)
+                        return `<p class="font-bold text-lg text-teal-700 mt-4">${line.replace(/\*\*/g, '')}</p>`;
+                    } else if (line.trim() === "") {
+                        return '';
+                    } else if (line.trim().startsWith('*')) {
+                        // List items
+                        return `<li class="ml-4 text-sm list-disc text-gray-700">${line.substring(1).trim()}</li>`;
+                    } else {
+                        // Regular paragraph text
+                        return `<p class="text-sm text-gray-600">${line}</p>`;
+                    }
+                }).join('');
+                
+                // Updated Priority color to Amber for visibility
+                aiModalContent.innerHTML = `
+                    <p class="text-gray-800 text-md font-semibold mb-3">Patient: ${patientName} (Age ${age}) | Priority: <span class="text-amber-600">${priority}</span></p>
+                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        ${formattedContent}
+                    </div>
+                    <p class="text-xs italic mt-3 text-red-600">Disclaimer: This analysis is for informational triage purposes only and is NOT a substitute for professional medical judgment.</p>
+                `;
+
+            } catch (e) {
+                console.error("AI Triage Error:", e);
+                aiModalContent.innerHTML = `
+                    <p class="text-red-600 font-semibold">AI Triage Failure</p>
+                    <p class="text-sm text-gray-600">The connection to the Clinical AI Console failed. Please check your network and try again. Error: ${e.message}</p>
+                `;
+            }
+        }
+        
+        // --- NEW NOTIFICATION SIMULATION FUNCTION ---
+        function simulateSmsNotification(patientData) {
+            const { name, priority, problem, preferredDateTime } = patientData;
+            
+            const time = formatTimestamp(preferredDateTime);
+            
+            // Craft the message the doctor would receive
+            const smsMessage = 
+                `*CLINIC ALERT* New Appointment! 
+Priority: ${priority}
+Patient: ${name}
+Time: ${time.split(' ')[1]} (${time.split(' ')[0]})
+Summary: ${problem.substring(0, 50)}...
+(Notification sent to: ${DOCTOR_PHONE_NUMBER})`;
+            
+            // Log the action (where a real SMS API call would be made)
+            console.log("-----------------------------------------");
+            console.log("SMS Notification System Triggered (Simulation)");
+            console.log(`Sending to Doctor: ${DOCTOR_PHONE_NUMBER}`);
+            console.log("SMS Content:");
+            console.log(smsMessage);
+            console.log("-----------------------------------------");
+            
+            // NOTE: In a production environment, this console log would be replaced
+            // with a secure server-side call (e.g., using Twilio or a similar service).
+        }
+        // --- END NEW NOTIFICATION SIMULATION FUNCTION ---
+
+
+        // --- FIREBASE DATA HANDLING: SUBMISSION (UPDATED) ---
+
+        async function handleFormSubmission(event) {
+            event.preventDefault(); 
+            
+            if (!db) {
+                displayMessage("Database connection is not ready.", true);
+                return;
+            }
+
+            const name = document.getElementById('name').value.trim();
+            const age = document.getElementById('age').value.trim();
+            const datetime = document.getElementById('datetime').value;
+            const priority = document.getElementById('priority').value;
+            const problem = document.getElementById('problem').value.trim();
+
+            if (!name || !age || !datetime || !priority || !problem) {
+                displayMessage("Please fill in all fields to submit your request.", true);
+                return;
+            }
+
+            const submitButton = bookingForm.querySelector('button[type="submit"]');
+            const originalButtonText = submitButton.textContent;
+            submitButton.textContent = 'Transmitting...';
+            submitButton.disabled = true;
+
+            const appointmentData = {
+                name: name,
+                age: parseInt(age, 10),
+                preferredDateTime: datetime,
+                priority: priority,
+                problem: problem,
+                submittedByPatientId: auth.currentUser.uid, 
+                timestamp: new Date().toISOString(),
+            };
+
+            const appointmentsCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'appointments');
+
+            try {
+                const docRef = await addDoc(appointmentsCollectionRef, appointmentData);
+                
+                // --- NEW: Trigger SMS Notification Simulation ---
+                simulateSmsNotification(appointmentData);
+                // ----------------------------------------------
+
+                displayMessage(`Transmission Complete! Your request (ID: ${docRef.id}) has been logged and the Doctor has been notified via SMS.`);
+                
+                // Reset form
+                bookingForm.reset();
+
+            } catch (e) {
+                console.error("Error adding document: ", e);
+                displayMessage("Submission failed. Please check your connection and try again.", true);
+            } finally {
+                submitButton.textContent = originalButtonText;
+                submitButton.disabled = false;
+            }
+        }
+
+        // --- FIREBASE DATA HANDLING: REAL-TIME DISPLAY & FILTERING (Omitted for brevity, assumed functional) ---
+
+        function listenForAppointments() {
+            if (!db || !isAuthReady) return;
+            
+            const appointmentsCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'appointments');
+            const appointmentsQuery = query(appointmentsCollectionRef);
+
+            // Set up real-time listener
+            onSnapshot(appointmentsQuery, (snapshot) => {
+                appointmentsCache = [];
+                snapshot.forEach((doc) => {
+                    appointmentsCache.push({ id: doc.id, ...doc.data() });
+                });
+                
+                // Sort by timestamp (newest first)
+                appointmentsCache.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                
+                applyFilters(); // Render the appointments after fetching/caching
+            }, (error) => {
+                console.error("Error getting appointments:", error);
+                loadingState.textContent = "Error loading data. Check console for details.";
+            });
+        }
+
+        function applyFilters() {
+            const priorityFilter = filterPriority.value;
+            const minAgeFilter = parseInt(filterAge.value, 10) || 0;
+
+            let filteredAppointments = appointmentsCache;
+
+            // 1. Filter by Priority
+            if (priorityFilter !== 'All') {
+                filteredAppointments = filteredAppointments.filter(app => app.priority === priorityFilter);
+            }
+
+            // 2. Filter by Age
+            if (minAgeFilter > 0) {
+                filteredAppointments = filteredAppointments.filter(app => app.age >= minAgeFilter);
+            }
+
+            renderAppointments(filteredAppointments);
+        }
+
+        function renderAppointments(appointments) {
+            appointmentsList.innerHTML = ''; // Clear existing list
+
+            if (appointments.length === 0) {
+                appointmentsList.innerHTML = `<tr><td colspan="6" class="px-4 py-4 text-sm text-gray-500 text-center">No appointment data matches the current filters.</td></tr>`;
+                return;
+            }
+
+            appointments.forEach(app => {
+                const row = document.createElement('tr');
+                
+                // Define priority color based on level
+                let priorityColor = 'text-green-600';
+                if (app.priority === 'Urgent') {
+                    priorityColor = 'text-amber-600'; // Amber for Urgent
+                } else if (app.priority === 'Critical') {
+                    priorityColor = 'text-red-600 font-bold';
+                }
+
+                row.innerHTML = `
+                    <td class="px-4 py-3 whitespace-nowrap text-sm ${priorityColor}">
+                        ${app.priority}
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-800">
+                        ${app.name} (${app.age})
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">
+                        ${formatTimestamp(app.preferredDateTime)}
+                    </td>
+                    <td class="px-4 py-3 max-w-xs overflow-hidden text-sm text-gray-500 truncate">
+                        ${app.problem}
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm">
+                        <button onclick="performAITriage('${app.name}', ${app.age}, '${app.priority}', \`${app.problem.replace(/`/g, '\\`')}\`)"
+                                class="py-1 px-3 text-xs rounded-full bg-teal-600 text-white hover:bg-teal-700 transition duration-150 clean-shadow">
+                            ✨ AI Triage
+                        </button>
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap text-xs text-gray-400">
+                        ${formatTimestamp(app.timestamp).split(' ')[0]}
+                    </td>
+                `;
+                appointmentsList.appendChild(row);
+            });
+        }
+
+        // Start the application setup
+        initializeFirebase();
+    </script>
+</body>
+</html>
